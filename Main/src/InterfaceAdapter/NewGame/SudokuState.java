@@ -5,9 +5,12 @@ import Entity.SudokuGame;
 public final class SudokuState {
     private final int[][] board;
     private final long gameVersion;
-    private final String difficulty, message;
+    private final String difficulty;
+    private String message;
     private final boolean loading, hasGame;
     private final boolean[][] incorrect;
+    private int score;
+    private boolean completed;
 
     public SudokuState(
             int[][] board,
@@ -23,6 +26,16 @@ public final class SudokuState {
         this.loading = loading;
         this.hasGame = hasGame;
         this.incorrect = new boolean[9][9];
+    }
+
+    SudokuState withStatus(String message, boolean loading) {
+        SudokuState next = new SudokuState(board, difficulty, message, loading, hasGame, gameVersion);
+        next.score = score;
+        next.completed = completed;
+        for (int row = 0; row < incorrect.length; row++) {
+            System.arraycopy(incorrect[row], 0, next.incorrect[row], 0, incorrect[row].length);
+        }
+        return next;
     }
 
     public long getGameVersion() {
@@ -53,7 +66,25 @@ public final class SudokuState {
         return incorrect[row][column];
     }
 
-    public void setIncorrect(int row, int column, boolean incorrect) {
-        this.incorrect[row][column] = incorrect;
+    public int getScore() {
+        return score;
+    }
+
+    public boolean isCompleted() {
+        return completed;
+    }
+
+    void recordMove(int row, int column, boolean correct, int score,
+                    boolean completed, boolean saveFailed) {
+        this.incorrect[row][column] = !correct;
+        this.score = score;
+        this.completed = completed;
+        if (saveFailed) {
+            message = "Could not save your score. Edit a cell and finish again to retry.";
+        } else if (completed) {
+            message = "Puzzle complete! Your score was saved.";
+        } else {
+            message = "Puzzle in progress.";
+        }
     }
 }

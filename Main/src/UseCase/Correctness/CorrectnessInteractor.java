@@ -1,8 +1,10 @@
 package UseCase.Correctness;
 
 import Entity.SudokuGame;
-import UseCase.NewGame.GameStore;
 import UseCase.History.SaveHistoryInputBoundary;
+import UseCase.NewGame.GameStore;
+
+import java.io.UncheckedIOException;
 
 public class CorrectnessInteractor implements CorrectnessInputBoundary {
     private final GameStore gameStore;
@@ -18,22 +20,27 @@ public class CorrectnessInteractor implements CorrectnessInputBoundary {
 
     @Override
     public void execute(CorrectnessInputData correctnessInputData){
-        SudokuGame CurrentGame = gameStore.getCurrentGame();
+        SudokuGame currentGame = gameStore.getCurrentGame();
+        if (currentGame == null || currentGame.isHistorySaved()) {
+            return;
+        }
 
         int column = correctnessInputData.getColumn();
         int row = correctnessInputData.getRow();
         int input = correctnessInputData.getInput();
         String username = correctnessInputData.getUsername();
 
-        CurrentGame.updateCell(row, column, input);
+        currentGame.updateCell(row, column, input);
 
-        boolean correct = input == 0
-                || CurrentGame.getSolution()[row][column] == input;
+        boolean saveFailed = false;
+        try {
+            saveHistoryInteractor.execute(currentGame, username);
+        } catch (UncheckedIOException exception) {
+            saveFailed = true;
+        }
 
-        CorrectnessOutputData correctnessOutputData = new CorrectnessOutputData(row, column, correct);
-
-        saveHistoryInteractor.execute(CurrentGame, username);
-
-        presenter.prepareView(correctnessOutputData);
+        presenter.prepareView(new CorrectnessOutputData(
+                row, column, currentGame.isCorrectInput(row, column, input),
+                currentGame.getScore(), currentGame.isHistorySaved(), saveFailed));
     }
 }

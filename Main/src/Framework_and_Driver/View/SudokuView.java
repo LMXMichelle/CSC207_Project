@@ -5,12 +5,9 @@ import InterfaceAdapter.NewGame.SudokuState;
 import InterfaceAdapter.NewGame.SudokuViewModel;
 import InterfaceAdapter.Correctness.CorrectnessController;
 import InterfaceAdapter.LoggedIn.LoggedInViewModel;
-import InterfaceAdapter.LoggedIn.LoggedInViewModel;
 
 import java.awt.*;
 import java.util.concurrent.ExecutionException;
-import javax.swing.event.DocumentListener;
-import javax.swing.event.DocumentEvent;
 
 import javax.swing.*;
 import javax.swing.text.*;
@@ -20,6 +17,7 @@ public final class SudokuView extends JPanel {
             new JComboBox<>(new String[] {"easy", "medium", "hard"});
     private final JButton newGame = new JButton("New Game");
     private final JLabel status = new JLabel();
+    private final JLabel score = new JLabel();
     private final JTextField[][] cells = new JTextField[9][9];
     private final SudokuViewModel viewModel;
     private final NewGameController controller;
@@ -41,6 +39,8 @@ public final class SudokuView extends JPanel {
         toolbar.add(new JLabel("Difficulty:"));
         toolbar.add(difficulty);
         toolbar.add(newGame);
+        toolbar.add(score);
+        score.setToolTipText("Each correct cell earns 10 points. Each mistake costs 5 points.");
         add(toolbar, BorderLayout.NORTH);
         JPanel grid = new JPanel(new GridLayout(9, 9));
         grid.setPreferredSize(new Dimension(486, 486));
@@ -49,7 +49,6 @@ public final class SudokuView extends JPanel {
                 JTextField cell = new JTextField();
                 cell.setHorizontalAlignment(JTextField.CENTER);
                 cell.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 23));
-                ((AbstractDocument) cell.getDocument()).setDocumentFilter(new DigitFilter());
                 cell.setBorder(
                         BorderFactory.createMatteBorder(
                                 r % 3 == 0 ? 2 : 1,
@@ -60,22 +59,8 @@ public final class SudokuView extends JPanel {
                 final int row = r;
                 final int col = c;
 
-                cell.getDocument().addDocumentListener(new DocumentListener() {
-                    @Override
-                    public void insertUpdate(DocumentEvent e) {
-                        checkCell(cell, row, col);
-                    }
-
-                    @Override
-                    public void removeUpdate(DocumentEvent e) {
-                        checkCell(cell, row, col);
-                    }
-
-                    @Override
-                    public void changedUpdate(DocumentEvent e) {
-                        checkCell(cell, row, col);
-                    }
-                });
+                ((AbstractDocument) cell.getDocument()).setDocumentFilter(
+                        new DigitFilter(() -> checkCell(cell, row, col)));
                 cells[r][c] = cell;
                 grid.add(cell);
             }
@@ -135,6 +120,7 @@ public final class SudokuView extends JPanel {
         newGame.setEnabled(!state.isLoading());
         difficulty.setEnabled(!state.isLoading());
         status.setText(state.getMessage());
+        score.setText(state.hasGame() ? "Score: " + state.getScore() : "");
         int[][] board = state.getBoard();
         boolean newBoard = state.hasGame() && state.getGameVersion() != displayedVersion;
         for (int r = 0; r < 9; r++) {
@@ -142,7 +128,7 @@ public final class SudokuView extends JPanel {
                 JTextField cell = cells[r][c];
                 int given = board[r][c];
                 if (newBoard) cell.setText(given == 0 ? "" : String.valueOf(given));
-                cell.setEditable(state.hasGame() && !state.isLoading() && given == 0);
+                cell.setEditable(state.hasGame() && !state.isLoading() && !state.isCompleted() && given == 0);
                 cell.setBackground(state.isIncorrect(r, c)
                         ? new Color(255, 220, 220)
                         : (given == 0 ? Color.WHITE : new Color(232, 237, 242)));
@@ -175,11 +161,24 @@ public final class SudokuView extends JPanel {
 
     /** 允许空字符串或一个 1–9 的数字，包括粘贴和替换。 */
     private static final class DigitFilter extends DocumentFilter {
+        private final Runnable onEdit;
+
+        DigitFilter(Runnable onEdit) {
+            this.onEdit = onEdit;
+        }
+
+        @Override
+        public void remove(FilterBypass fb, int offset, int length) throws BadLocationException {
+            replace(fb, offset, length, "", null);
+        }
+
+        @Override
         public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs)
                 throws BadLocationException {
             replace(fb, offset, 0, text, attrs);
         }
 
+        @Override
         public void replace(
                 FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
                 throws BadLocationException {
@@ -188,7 +187,12 @@ public final class SudokuView extends JPanel {
                     old.substring(0, offset)
                             + (text == null ? "" : text)
                             + old.substring(offset + length);
-            if (next.matches("[1-9]?")) fb.replace(offset, length, text, attrs);
+            if (next.matches("[1-9]?")) {
+                fb.replace(offset, length, text, attrs);
+                if (!next.equals(old)) {
+                    onEdit.run();
+                }
+            }
         }
     }
 }

@@ -24,10 +24,11 @@ public class FileHistoryDataAccessObject implements HistoryDataAccessInterface {
         try (FileWriter writer = new FileWriter(filePath, true)) {
             writer.write(history.getUsername() + ","
                     + history.getDifficulty() + ","
-                    + history.getCompletedTime().toString()
+                    + history.getCompletedTime()
+                    + (history.getScore() == null ? "" : "," + history.getScore())
                     + System.lineSeparator());
         } catch (IOException e) {
-            throw new RuntimeException("Failed to save history.", e);
+            throw new UncheckedIOException("Failed to save history.", e);
         }
     }
 
@@ -45,11 +46,12 @@ public class FileHistoryDataAccessObject implements HistoryDataAccessInterface {
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split(",");
 
-                if (data.length == 3 && data[0].equals(username)) {
+                if ((data.length == 3 || data.length == 4) && data[0].equals(username)) {
                     History history = new History(
                             data[0],
                             data[1],
-                            LocalDateTime.parse(data[2])
+                            LocalDateTime.parse(data[2]),
+                            data.length == 4 ? Integer.valueOf(data[3]) : null
                     );
 
                     histories.add(history);

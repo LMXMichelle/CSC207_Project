@@ -18,6 +18,9 @@ public class CorrectnessPresenter implements CorrectnessOutputBoundary{
         viewModel.showCorrectness(
                 correctnessOutputData.getRow(),
                 correctnessOutputData.getColumn(),
-                correctnessOutputData.isCorrect());
+                correctnessOutputData.isCorrect(),
+                correctnessOutputData.getScore(),
+                correctnessOutputData.isCompleted(),
+                correctnessOutputData.isSaveFailed());
     }
 }

@@ -23,14 +23,7 @@ public final class SudokuViewModel {
 
     public void beginLoading() {
         SudokuState old = getState();
-        publish(
-                new SudokuState(
-                        old.getBoard(),
-                        old.getDifficulty(),
-                        "Loading... The server may take a minute to start.",
-                        true,
-                        old.hasGame(),
-                        old.getGameVersion()));
+        publish(old.withStatus("Loading... The server may take a minute to start.", true));
     }
 
     public void showGame(int[][] board, String difficulty) {
@@ -46,24 +39,15 @@ public final class SudokuViewModel {
 
     public void showError(String message) {
         SudokuState old = getState();
-        publish(
-                new SudokuState(
-                        old.getBoard(),
-                        old.getDifficulty(),
-                        message,
-                        false,
-                        old.hasGame(),
-                        old.getGameVersion()));
+        publish(old.withStatus(message, false));
     }
 
-    public void showCorrectness(int row, int column, boolean correct) {
+    public void showCorrectness(int row, int column, boolean correct, int score,
+                                boolean completed, boolean saveFailed) {
         SudokuState current = getState();
-        current.setIncorrect(row, column, !correct);
-        publish(current);
-    }
-
-    public void clearCorrectness(int row, int column) {
-        showCorrectness(row, column, true);
+        SudokuState next = current.withStatus(current.getMessage(), current.isLoading());
+        next.recordMove(row, column, correct, score, completed, saveFailed);
+        publish(next);
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {

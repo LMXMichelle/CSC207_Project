@@ -2,19 +2,28 @@ package Entity;
 
 /** 数独数据及约束；完全不依赖 Swing、HTTP、Gson。 */
 public final class SudokuGame {
+    private static final int POINTS_PER_CORRECT_CELL = 10;
+    private static final int POINTS_PER_MISTAKE = 5;
     private final int[][] initialBoard;
     private final int[][] solution;
     private final String difficulty;
     private final int[][] currentBoard;
+    private final int emptyCellCount;
+    private int correctCellCount;
+    private long mistakes;
     private boolean historySaved = false;
 
     public SudokuGame(int[][] board, int[][] solution, String difficulty) {
         validateShape(board);
         validateShape(solution);
+        int emptyCells = 0;
         for (int r = 0; r < 9; r++) {
             for (int c = 0; c < 9; c++) {
                 int given = board[r][c];
                 int answer = solution[r][c];
+                if (given == 0) {
+                    emptyCells++;
+                }
                 if (given < 0
                         || given > 9
                         || answer < 1
@@ -38,6 +47,7 @@ public final class SudokuGame {
                 box[k] = true;
             }
         }
+        this.emptyCellCount = emptyCells;
         this.initialBoard = copy(board);
         this.solution = copy(solution);
         this.difficulty = difficulty;
@@ -81,22 +91,34 @@ public final class SudokuGame {
                 column < 0 || column > 8){
             throw new IllegalArgumentException("Invalid cell or input");
         }
-        if (initialBoard[row][column] != 0){
+        int previous = currentBoard[row][column];
+        if (historySaved || initialBoard[row][column] != 0 || previous == input) {
             return;
         }
-        currentBoard[row][column] = input;
 
-    };
+        int answer = solution[row][column];
+        if (previous == answer) {
+            correctCellCount--;
+        }
+        if (input == answer) {
+            correctCellCount++;
+        } else if (input != 0) {
+            mistakes++;
+        }
+        currentBoard[row][column] = input;
+    }
+
+    public boolean isCorrectInput(int row, int column, int input) {
+        return input == 0 || input == solution[row][column];
+    }
+
+    public int getScore() {
+        return (int) Math.max(0, correctCellCount * POINTS_PER_CORRECT_CELL
+                - mistakes * POINTS_PER_MISTAKE);
+    }
 
     public boolean isCompleted() {
-        for (int row = 0; row < 9; row++) {
-            for (int column = 0; column < 9; column++) {
-                if (currentBoard[row][column] != solution[row][column]) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return correctCellCount == emptyCellCount;
     }
 
     public void markHistorySaved() {
