@@ -19,7 +19,7 @@ public class HistoryView extends JPanel implements PropertyChangeListener {
 
     private final DefaultTableModel tableModel =
             new DefaultTableModel(
-                    new String[]{"Difficulty", "Completed At"}, 0);
+                    new String[]{"Difficulty", "Completed At", "Score"}, 0);
 
     private final JTable historyTable = new JTable(tableModel);
 
@@ -51,7 +51,8 @@ public class HistoryView extends JPanel implements PropertyChangeListener {
         for (History history : historyViewModel.getState().getHistories()) {
             tableModel.addRow(new Object[]{
                     history.getDifficulty(),
-                    history.getCompletedTime().format(formatter)
+                    history.getCompletedTime().format(formatter),
+                    history.getScore() == null ? "—" : history.getScore()
             });
         }
     }

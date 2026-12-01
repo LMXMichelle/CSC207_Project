@@ -6,11 +6,17 @@ public class History {
     private final String username;
     private final String difficulty;
     private final LocalDateTime completedTime;
+    private final Integer score;
 
-    public History(String username, String difficulty, LocalDateTime completedTime){
+    public History(String username, String difficulty, LocalDateTime completedTime) {
+        this(username, difficulty, completedTime, null);
+    }
+
+    public History(String username, String difficulty, LocalDateTime completedTime, Integer score) {
         this.username = username;
         this.difficulty = difficulty;
         this.completedTime = completedTime;
+        this.score = score;
     }
 
     public String getUsername() {
@@ -19,6 +25,10 @@ public class History {
 
     public String getDifficulty() {
         return difficulty;
+    }
+
+    public Integer getScore() {
+        return score;
     }
 
     public LocalDateTime getCompletedTime() {

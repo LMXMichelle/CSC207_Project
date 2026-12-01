@@ -19,7 +19,8 @@ public class SaveHistoryInteractor implements SaveHistoryInputBoundary {
             History history = new History(
                     username,
                     sudokuGame.getDifficulty(),
-                    LocalDateTime.now()
+                    LocalDateTime.now(),
+                    sudokuGame.getScore()
             );
             historyDAO.saveHistory(history);
             sudokuGame.markHistorySaved();
