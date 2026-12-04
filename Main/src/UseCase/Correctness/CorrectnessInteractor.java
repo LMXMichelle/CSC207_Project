@@ -4,8 +4,6 @@ import Entity.SudokuGame;
 import UseCase.History.SaveHistoryInputBoundary;
 import UseCase.NewGame.GameStore;
 
-import java.io.UncheckedIOException;
-
 public class CorrectnessInteractor implements CorrectnessInputBoundary {
     private final GameStore gameStore;
     private final CorrectnessOutputBoundary presenter;
@@ -32,12 +30,7 @@ public class CorrectnessInteractor implements CorrectnessInputBoundary {
 
         currentGame.updateCell(row, column, input);
 
-        boolean saveFailed = false;
-        try {
-            saveHistoryInteractor.execute(currentGame, username);
-        } catch (UncheckedIOException exception) {
-            saveFailed = true;
-        }
+        boolean saveFailed = !saveHistoryInteractor.execute(currentGame, username);
 
         presenter.prepareView(new CorrectnessOutputData(
                 row, column, currentGame.isCorrectInput(row, column, input),
