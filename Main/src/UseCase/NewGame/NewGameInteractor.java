@@ -38,11 +38,11 @@ public final class NewGameInteractor implements NewGameInputBoundary {
             presenter.prepareFailView("Loading was interrupted. Please retry.");
             return;
         } catch (Exception e) {
-            // 不把 HTTP/JSON 等底层实现细节暴露到用户界面。
+            // Keep implementation details such as HTTP and JSON out of the user interface.
             presenter.prepareFailView("Could not load a game. Check your connection and retry.");
             return;
         }
-        // 题目和答案均获取成功后才替换旧游戏。
+        // Replace the current game only after both the puzzle and its solution have been retrieved.
         gameStore.save(game);
         presenter.prepareSuccessView(
                 new NewGameOutputData(game.getInitialBoard(), game.getDifficulty()));

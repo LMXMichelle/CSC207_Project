@@ -1,6 +1,5 @@
 package Entity;
 
-/** 数独数据及约束；完全不依赖 Swing、HTTP、Gson。 */
 public final class SudokuGame {
     private static final int POINTS_PER_CORRECT_CELL = 10;
     private static final int POINTS_PER_MISTAKE = 5;
@@ -33,7 +32,7 @@ public final class SudokuGame {
                 }
             }
         }
-        // 每一行、列、宫都必须是 1–9。
+        // Each row, column, and 3×3 box must contain the digits 1 through 9 exactly once.
         for (int i = 0; i < 9; i++) {
             boolean[] row = new boolean[10], col = new boolean[10], box = new boolean[10];
             for (int j = 0; j < 9; j++) {
