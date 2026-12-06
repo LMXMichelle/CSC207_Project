@@ -4,5 +4,5 @@ import Entity.SudokuGame;
 
 public interface SaveHistoryInputBoundary {
 
-    void execute(SudokuGame sudokuGame, String username);
+    boolean execute(SudokuGame sudokuGame, String username);
 }

@@ -20,4 +20,3 @@ public class ViewHistoryInteractor implements ViewHistoryInputBoundary{
         presenter.prepareView(history);
     }
 }
-
