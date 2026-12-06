@@ -3,7 +3,6 @@ package InterfaceAdapter.NewGame;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
-/** 与 Swing 无关；所有界面线程调度由 View 处理。 */
 public final class SudokuViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
     private SudokuState state =

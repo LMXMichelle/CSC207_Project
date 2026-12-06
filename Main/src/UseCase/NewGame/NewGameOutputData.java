@@ -2,7 +2,7 @@ package UseCase.NewGame;
 
 import Entity.SudokuGame;
 
-/** 只向显示层传题目和难度；答案保留在 GameStore 中。 */
+/** Provides the view layer with the puzzle and its difficulty. The solution stays in GameStore. */
 public final class NewGameOutputData {
     private final int[][] board;
     private final String difficulty;

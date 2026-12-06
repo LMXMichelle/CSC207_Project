@@ -252,3 +252,4 @@ sequenceDiagram
 
 - Loading a new puzzle requires an internet connection.
 - The app stores completed games locally in `history.csv`.
+- We refactored and built the login use case based on the ca-login lab repo

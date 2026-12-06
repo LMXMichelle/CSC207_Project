@@ -22,7 +22,8 @@ public final class SudokuView extends JPanel {
     private final SudokuViewModel viewModel;
     private final NewGameController controller;
     private final CorrectnessController correctnessController;
-    // 用于区分“新棋盘”和“同一棋盘的加载/失败状态”，保留失败前的输入。
+    // Distinguish a new board from loading or error states on the current board
+    // so the player's entries are preserved if loading fails.
     private long displayedVersion = -1;
     private boolean rendering = false;
     private final LoggedInViewModel loggedInViewModel;
@@ -94,7 +95,7 @@ public final class SudokuView extends JPanel {
     private void startNewGame() {
         if (viewModel.getState().isLoading()) return;
         String selected = (String) difficulty.getSelectedItem();
-        // EDT 上立即禁用按钮，防止重复请求。
+        // Disable the button immediately on the EDT to prevent duplicate requests.
         viewModel.beginLoading();
         new SwingWorker<Void, Void>() {
             protected Void doInBackground() {
@@ -159,7 +160,7 @@ public final class SudokuView extends JPanel {
         }
     }
 
-    /** 允许空字符串或一个 1–9 的数字，包括粘贴和替换。 */
+    /** Allows an empty string or a single digit from 1 to 9, including when pasting or replacing text. */
     private static final class DigitFilter extends DocumentFilter {
         private final Runnable onEdit;
 
